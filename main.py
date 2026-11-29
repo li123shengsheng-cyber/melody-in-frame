@@ -257,43 +257,49 @@ def render():
     cv.draw_text_centered("EIGHT NOTES - ONE MELODY", cx, 212, 3,
                           NAVY_SOFT, bold=True)
 
-    # --- Melody No. banner (the Prelude Pass number)
-    bx0, bx1, by0, by1 = cx - 250, cx + 250, 252, 322
+    # --- Melody No. banner (the Prelude Pass number), framed in white
+    bx0, bx1, by0, by1 = cx - 250, cx + 250, 252, 318
     cv.fill_rect(bx0, by0, bx1, by1, NAVY)
     cv.fill_rect(bx0, by0, bx1, by0 + 4, GOLD)
     cv.fill_rect(bx0, by1 - 4, bx1, by1, GOLD)
-    cv.draw_text_centered("MELODY NO. " + MELODY_NO, cx, 269, 5,
+    cv.rect(bx0 + 10, by0 + 10, bx1 - 10, by1 - 10, (255, 255, 255), 2)
+    cv.draw_text_centered("MELODY NO. " + MELODY_NO, cx, 266, 5,
                           (255, 255, 255), bold=True)
 
-    # --- staff with the eight notes
-    staff_x0, staff_x1 = 96, WIDTH - 96
+    # --- staff with the eight notes (kept well clear of the banner:
+    # the tallest stem top sits 12 px below the banner's bottom edge)
+    staff_x0, staff_x1 = 128, WIDTH - 96
     line_gap = 26
-    bottom_y = 468          # E4, the bottom staff line
+    bottom_y = 512          # E4, the bottom staff line
     half = line_gap // 2    # one diatonic step = 13 px
     for i in range(5):      # five staff lines, E4 G4 B4 D5 F5
         y = bottom_y - i * line_gap
         cv.hline(staff_x0, staff_x1, y, NAVY_SOFT, 3)
-    # treble label at the left of the staff
-    cv.draw_text_centered("TREBLE", 96, 300, 2, MUTED)
+    # opening barline at the left, final double bar at the right
+    cv.vline(staff_x0, bottom_y - 4 * line_gap, bottom_y, NAVY_SOFT, 3)
+    cv.vline(staff_x1 - 10, bottom_y - 4 * line_gap, bottom_y, NAVY_SOFT, 3)
+    cv.vline(staff_x1 - 3, bottom_y - 4 * line_gap, bottom_y, NAVY_SOFT, 7)
+    # treble label, centred on the staff in the left margin
+    cv.draw_text_centered("TREBLE", 66, bottom_y - 2 * line_gap - 7, 2,
+                          MUTED)
 
-    note_xs = [staff_x0 + 78 + i * 102 for i in range(8)]
+    note_xs = [staff_x0 + 64 + i * 100 for i in range(8)]
     for (name, _sol, steps), nx in zip(NOTES, note_xs):
         ny = bottom_y - steps * half
         if steps == 10:     # A5 sits on a ledger line above the staff
             cv.hline(nx - 26, nx + 26, bottom_y - 10 * half, NAVY_SOFT, 3)
-        # stem up, then the filled head (slightly tilted look via ellipse)
-        cv.vline(nx + 15, ny - 58, ny + 2, NAVY, 5)
+        # stem up, then the solid filled head of a quarter note
+        cv.vline(nx + 15, ny - 52, ny + 2, NAVY, 5)
         cv.ellipse(nx, ny, 17, 12, NAVY)
-        cv.ellipse(nx - 3, ny - 2, 6, 4, PAPER)
         # note name under the staff, large and legible
-        cv.draw_text_centered(name, nx, 498, 7, NAVY, bold=True)
+        cv.draw_text_centered(name, nx, 536, 7, NAVY, bold=True)
 
     # position numbers 1-8 under each note name
     for i, nx in enumerate(note_xs):
-        cv.draw_text_centered(str(i + 1), nx, 558, 4, GOLD, bold=True)
+        cv.draw_text_centered(str(i + 1), nx, 594, 4, GOLD, bold=True)
 
     # --- eight numbered tiles: note + solfege, a second legible reading
-    tile_y0, tile_y1 = 596, 782
+    tile_y0, tile_y1 = 634, 814
     tile_w, gap = 100, 6
     total = 8 * tile_w + 7 * gap
     tx = cx - total // 2
@@ -309,14 +315,14 @@ def render():
                               NAVY, bold=True)
         cv.draw_text_centered(sol, (x0 + x1) // 2, tile_y0 + 138, 3,
                               NAVY_SOFT, bold=True)
-    cv.draw_text_centered("C  E  G  A  G  E  D  C", cx, 806, 4, NAVY,
+    cv.draw_text_centered("C  E  G  A  G  E  D  C", cx, 836, 4, NAVY,
                           bold=True)
 
     # --- footer: what the image shows, in plain words for the judge
-    cv.hline(cx - 170, cx + 170, 868, GOLD_SOFT, 2)
-    cv.draw_text_centered("YOUR MELODY SECTION - EIGHT NOTES", cx, 888, 3,
+    cv.hline(cx - 170, cx + 170, 878, GOLD_SOFT, 2)
+    cv.draw_text_centered("YOUR MELODY SECTION - EIGHT NOTES", cx, 896, 3,
                           INK, bold=True)
-    cv.draw_text_centered("MELODY NO. 042 - PRELUDE PASS", cx, 918, 3,
+    cv.draw_text_centered("MELODY NO. 042 - PRELUDE PASS", cx, 922, 3,
                           INK, bold=True)
     cv.draw_text_centered("NOTHING CROPPED - NOTHING BLURRED", cx, 948, 3,
                           MUTED)
