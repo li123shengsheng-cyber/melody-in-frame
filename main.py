@@ -248,9 +248,10 @@ def render():
     cv.rect(30, 30, WIDTH - 30, HEIGHT - 30, GOLD, 2)
     cv.fill_rect(40, 40, WIDTH - 40, HEIGHT - 40, PAPER)
 
-    # --- header (note marks kept clear of the title text)
-    draw_note_symbol(cv, cx - 288, 108, 22, GOLD)
-    draw_note_symbol(cv, cx + 262, 108, 22, GOLD)
+    # --- header (note marks kept clear of the title text: the title
+    # spans x 187-837, so the marks sit 23 px clear of either end)
+    draw_note_symbol(cv, cx - 360, 108, 22, GOLD)
+    draw_note_symbol(cv, cx + 360, 108, 22, GOLD)
     cv.draw_text_centered("SYMPHONY PRELUDE", cx, 74, 4, GOLD, bold=True)
     cv.draw_text_centered("YOUR MELODY", cx, 116, 10, NAVY, bold=True)
     cv.hline(cx - 170, cx + 170, 196, GOLD, 4)
@@ -266,8 +267,10 @@ def render():
     cv.draw_text_centered("MELODY NO. " + MELODY_NO, cx, 266, 5,
                           (255, 255, 255), bold=True)
 
-    # --- staff with the eight notes (kept well clear of the banner:
-    # the tallest stem top sits 12 px below the banner's bottom edge)
+    # --- staff with the eight notes. All eight notes sit above the
+    # middle line, so every stem points DOWN (left side of the head):
+    # correct notation, no spikes poking above the staff, and the stems
+    # fill the staff's lower half instead of leaving it empty.
     staff_x0, staff_x1 = 128, WIDTH - 96
     line_gap = 26
     bottom_y = 512          # E4, the bottom staff line
@@ -279,8 +282,9 @@ def render():
     cv.vline(staff_x0, bottom_y - 4 * line_gap, bottom_y, NAVY_SOFT, 3)
     cv.vline(staff_x1 - 10, bottom_y - 4 * line_gap, bottom_y, NAVY_SOFT, 3)
     cv.vline(staff_x1 - 3, bottom_y - 4 * line_gap, bottom_y, NAVY_SOFT, 7)
-    # treble label, centred on the staff in the left margin
-    cv.draw_text_centered("TREBLE", 66, bottom_y - 2 * line_gap - 7, 2,
+    # treble label, centred on the staff in the left margin, clear of
+    # the gold frame rule (text starts at x 41, the rule ends at x 32)
+    cv.draw_text_centered("TREBLE", 76, bottom_y - 2 * line_gap - 7, 2,
                           MUTED)
 
     note_xs = [staff_x0 + 64 + i * 100 for i in range(8)]
@@ -288,8 +292,9 @@ def render():
         ny = bottom_y - steps * half
         if steps == 10:     # A5 sits on a ledger line above the staff
             cv.hline(nx - 26, nx + 26, bottom_y - 10 * half, NAVY_SOFT, 3)
-        # stem up, then the solid filled head of a quarter note
-        cv.vline(nx + 15, ny - 52, ny + 2, NAVY, 5)
+        # stem DOWN on the left side of the head (all eight notes sit
+        # above the middle line), then the solid filled head
+        cv.vline(nx - 15, ny - 2, ny + 52, NAVY, 5)
         cv.ellipse(nx, ny, 17, 12, NAVY)
         # note name under the staff, large and legible
         cv.draw_text_centered(name, nx, 536, 7, NAVY, bold=True)
@@ -315,8 +320,8 @@ def render():
                               NAVY, bold=True)
         cv.draw_text_centered(sol, (x0 + x1) // 2, tile_y0 + 138, 3,
                               NAVY_SOFT, bold=True)
-    cv.draw_text_centered("C  E  G  A  G  E  D  C", cx, 836, 4, NAVY,
-                          bold=True)
+    # (the melody is already shown twice — on the staff and in the
+    # tiles — so no third repeat line here: the space stays clean)
 
     # --- footer: what the image shows, in plain words for the judge
     cv.hline(cx - 170, cx + 170, 878, GOLD_SOFT, 2)
